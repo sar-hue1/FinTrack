@@ -1,0 +1,24 @@
+
+from pydantic import BaseModel, ConfigDict, Field
+from decimal import Decimal
+from datetime import date
+from typing import Literal
+
+
+class TransactionCreate(BaseModel):
+    user_id: int
+    amount: Decimal = Field(gt=0)       #-------->- Field(gt=0) ensures the amount is greater than zero.
+    type: Literal["income", "expense"]  #--------> Literal["income", "expense"] restricts the transaction type to those two values.
+    description: str
+    transaction_date: date
+
+
+class TransactionResponse(BaseModel):
+    id: int
+    user_id: int
+    amount: Decimal
+    type: Literal["income", "expense"]
+    description: str
+    transaction_date: date
+
+    model_config = ConfigDict(from_attributes=True)
