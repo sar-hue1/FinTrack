@@ -22,3 +22,9 @@ class TransactionResponse(BaseModel):
     transaction_date: date
 
     model_config = ConfigDict(from_attributes=True)
+
+class TransactionUpdate(BaseModel):
+    amount: Decimal | None = Field(default=None,gt=0)
+    type: Literal["income","expense"] | None=None
+    description: str |None=None
+    transaction_date: date| None=None

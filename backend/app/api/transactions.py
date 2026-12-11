@@ -7,7 +7,8 @@ from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.transaction import (
     TransactionCreate,
-    TransactionResponse
+    TransactionResponse,
+    TransactionUpdate
 )
 
 router = APIRouter(
@@ -128,4 +129,44 @@ def get_transaction_summary(
         "total_expenses": expenses,
         "balance": income - expenses
     }
-cd
+@router.get("/{transaction_id}", response_model=TransactionResponse)
+def get_transaction(transaction_id: int, db: Session = Depends(get_db)):
+
+    transaction = db.query(Transaction).filter(
+        Transaction.id == transaction_id
+    ).first()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found"
+        )
+    changes = updated_data.model_dump(exclude_unset=True)
+
+    for key, value in changes.items():
+        setattr(transaction, key, value)
+
+    db.commit()
+    db.refresh(transaction)
+
+    return transaction
+
+@router.delete("/{transaction_id}")
+def delete_transaction(
+    transaction_id: int,
+    db: Session = Depends(get_db)
+):
+    transaction = db.query(Transaction).filter(
+        Transaction.id == transaction_id
+    ).first()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found"
+        )
+
+    db.delete(transaction)
+    db.commit()
+
+    return {"message": "Transaction deleted successfully"}
