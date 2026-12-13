@@ -6,17 +6,6 @@
     #.first()	          -------->           Fetch the first matching result
     #db.delete(user)	  -------->           Mark a user for deletion
 
-
-
-
-
-
-
-
-
-
-
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
