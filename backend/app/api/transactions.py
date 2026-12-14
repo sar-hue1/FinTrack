@@ -5,6 +5,7 @@ from sqlalchemy import func
 from app.database.database import get_db
 from app.models.transaction import Transaction
 from app.models.user import User
+from app.models.category import Category
 from app.schemas.transaction import (
     TransactionCreate,
     TransactionResponse,
@@ -33,13 +34,31 @@ def create_transaction(
             status_code=404,
             detail="User not found"
         )
+    category = db.query(Category).filter(
+        Category.id == transaction.category_id,
+        Category.user_id == transaction.user_id
+    ).first()
+
+    if category is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Category not found for this user"
+        )
+
+    if category.type != transaction.type:
+        raise HTTPException(
+            status_code=400,
+            detail="Category type must match transaction type"
+        )
 
     new_transaction = Transaction(
         user_id=transaction.user_id,
+        category_id=transaction.category_id,
         amount=transaction.amount,
         type=transaction.type,
         description=transaction.description,
         transaction_date=transaction.transaction_date
+
     )
 
     db.add(new_transaction)
@@ -142,6 +161,38 @@ def get_transaction(transaction_id: int, db: Session = Depends(get_db)):
             detail="Transaction not found"
         )
     changes = updated_data.model_dump(exclude_unset=True)
+    if "category_id" in changes and changes["category_id"] is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Category cannot be empty"
+        )
+
+    new_category_id = changes.get(
+        "category_id",
+        transaction.category_id
+    )
+
+    new_type = changes.get(
+        "type",
+        transaction.type
+    )
+
+    category = db.query(Category).filter(
+        Category.id == new_category_id,
+        Category.user_id == transaction.user_id
+    ).first()
+
+    if category is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Category not found for this user"
+        )
+
+    if category.type != new_type:
+        raise HTTPException(
+            status_code=400,
+            detail="Category type must match transaction type"
+        )
 
     for key, value in changes.items():
         setattr(transaction, key, value)

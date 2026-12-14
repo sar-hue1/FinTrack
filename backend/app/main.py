@@ -14,7 +14,7 @@ app = FastAPI(
 ) #creates out application
 app.include_router(transactions_router)
 app.include_router(users_router) #-----> tells FastAPI to include all the endpoints defined in users.py.
-app.include_router(categories_router)c
+app.include_router(categories_router)
 @app.get("/") #------> defines api endpoint
 def home(): #-------->executes when someone sends a GET request to /
     return { #-------> response back to the client
